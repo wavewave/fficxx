@@ -9,6 +9,7 @@ module FFICXX.Generate.Util.GHCExactPrint.Compat
     relLoc,
     tok,
     uniTok,
+    indentedLine,
     nextMemberDelta,
 
     -- * separators
@@ -115,6 +116,10 @@ tok0 = tok (SameLine 0)
 tok1 :: EpToken s
 tok1 = tok (SameLine 1)
 
+-- | New line with two-space indentation from a top-level declaration.
+indentedLine :: DeltaPos
+indentedLine = DifferentLine 1 2
+
 -- | Position of a class or instance member relative to the previous one.
 -- From ghc-exactprint 1.14.1 (GHC 9.14), a class or instance body is a layout
 -- block, so that columns are relative to its first member.
@@ -122,7 +127,7 @@ nextMemberDelta :: DeltaPos
 #if __GLASGOW_HASKELL__ >= 914
 nextMemberDelta = DifferentLine 1 0
 #else
-nextMemberDelta = DifferentLine 1 2
+nextMemberDelta = indentedLine
 #endif
 
 commaAnn, semiAnn, vbarAnn :: DeltaPos -> TrailingAnn

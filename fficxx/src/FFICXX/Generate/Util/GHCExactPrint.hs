@@ -79,6 +79,7 @@ module FFICXX.Generate.Util.GHCExactPrint
     inapp,
     lamE,
     letE,
+    letTopE,
     listE,
     mkVar,
     mkVarWithComment,
@@ -191,7 +192,7 @@ paragraphLines' delta zs =
 -- | Place the members of a class or instance body.
 memberLines :: [a] -> [LocatedA a]
 memberLines [] = []
-memberLines (x : xs) = mkL' (DifferentLine 1 2) x : fmap (mkL' nextMemberDelta) xs
+memberLines (x : xs) = mkL' indentedLine x : fmap (mkL' nextMemberDelta) xs
 
 noAnnListItem :: AnnListItem
 noAnnListItem = AnnListItem []
@@ -318,7 +319,7 @@ mkForImpCcall safety quote fname typ =
   foreignImport lid lsigty forImp
   where
     quote' = fromString (show quote)
-    lid = L (mkRelEpAnn' (DifferentLine 1 2) (NameAnnTrailing [])) (unqual (mkVarOcc fname))
+    lid = L (mkRelEpAnn' indentedLine (NameAnnTrailing [])) (unqual (mkVarOcc fname))
     lsigty = mkL 0 (mkSigType typ)
     forImp =
       CImport
@@ -453,7 +454,7 @@ mkData ::
 mkData name tbinds cdecls =
   dataDecl (mkLIdP 0 name) (mkQTvs tbinds) (DataTypeCons False lcdecls)
   where
-    lcdecls = listSep' (DifferentLine 1 2) vbarAnn cdecls
+    lcdecls = listSep' indentedLine vbarAnn cdecls
 
 mkNewtype ::
   -- | newtype name
@@ -725,7 +726,7 @@ doE :: [StmtLR GhcPs GhcPs (LHsExpr GhcPs)] -> HsExpr GhcPs
 doE stmts =
   HsDo doAnn (DoExpr Nothing) (L (mkRelEpAnn (-1) stmtsAnn) lstmts)
   where
-    lstmts = paragraphLines' (DifferentLine 1 2) stmts
+    lstmts = paragraphLines' indentedLine stmts
 
 inapp ::
   -- | left arg
@@ -779,9 +780,17 @@ lamE pats expr =
     grp = MG FromSource (L (mkRelEpAnn (-1) matchesAnn) [mkL (-1) lmatch])
     lmatch = mkMatch (LamAlt LamSingle) pats expr (EmptyLocalBinds noExtField)
 
+-- | let expression inside another layout block
 letE :: HsLocalBinds GhcPs -> HsExpr GhcPs -> HsExpr GhcPs
-letE bnds expr =
-  HsLet (tok (DifferentLine 1 2), tok (mkDeltaPos 1)) bnds (mkL 0 expr)
+letE = letE' (DifferentLine 1 2)
+
+-- | let expression that is directly the body of a top-level function
+letTopE :: HsLocalBinds GhcPs -> HsExpr GhcPs -> HsExpr GhcPs
+letTopE = letE' indentedLine
+
+letE' :: DeltaPos -> HsLocalBinds GhcPs -> HsExpr GhcPs -> HsExpr GhcPs
+letE' delta bnds expr =
+  HsLet (tok delta, tok (mkDeltaPos 1)) bnds (mkL 0 expr)
 
 listE :: [HsExpr GhcPs] -> HsExpr GhcPs
 listE itms =
@@ -826,7 +835,10 @@ valBinds bnds =
 
 toLocalBinds :: Bool -> HsValBinds GhcPs -> HsLocalBinds GhcPs
 toLocalBinds withWhere =
-  HsValBinds (mkRelEpAnn' (DifferentLine 1 2) (localBindsAnn withWhere))
+  HsValBinds (mkRelEpAnn' delta (localBindsAnn withWhere))
+  where
+    -- bindings of a let expression are inside a nested layout block
+    delta = if withWhere then indentedLine else DifferentLine 1 2
 
 --
 -- Statements

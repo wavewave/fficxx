@@ -46,7 +46,7 @@ import FFICXX.Generate.Util.GHCExactPrint
   ( app,
     classA,
     cxTuple,
-    letE,
+    letTopE,
     mkClass,
     mkFunSig,
     mkFun_,
@@ -139,7 +139,7 @@ genHsFrontUpcastClass c =
             (tyfun a_tvar hightype)
         )
     rhs =
-      letE
+      letTopE
         ( toLocalBinds False $
             valBinds
               [ pbind_
@@ -173,7 +173,7 @@ genHsFrontDowncastClass c =
             (tyfun hightype a_tvar)
         )
     rhs =
-      letE
+      letTopE
         ( toLocalBinds False $
             valBinds
               [ pbind_
