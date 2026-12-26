@@ -9,7 +9,6 @@ import Data.Char (toUpper)
 import Data.Data (Data)
 import Data.Digest.Pure.MD5 (md5)
 import Data.Foldable (for_)
-import qualified Data.List as List
 import qualified Data.Text as T
 import FFICXX.Generate.Code.Cabal (buildCabalFile, buildJSONFile)
 import FFICXX.Generate.Config
@@ -45,6 +44,7 @@ import FFICXX.Generate.Util (moduleDirFile)
 import FFICXX.Generate.Util.GHCExactPrint (exactPrint)
 import FFICXX.Runtime.CodeGen.Cxx (HeaderName (..))
 import qualified Language.Haskell.GHC.ExactPrint as Exact
+import Language.Haskell.GHC.ExactPrint.Utils (showAst)
 import System.Directory
   ( copyFile,
     createDirectoryIfMissing,
@@ -57,23 +57,9 @@ import System.Process (readProcess)
 macrofy :: String -> String
 macrofy = map ((\x -> if x == '-' then '_' else x) . toUpper)
 
-postProcess :: String -> String
-postProcess txt = unlines ls'
-  where
-    ls = lines txt
-    ls' = fmap process ls
-    --
-    process line =
-      if "REPLACE_THIS_LINE" `List.isInfixOf` line
-        then
-          let (_, _ : xs) = List.break (== '|') line
-              (ys, _) = List.span (/= '|') xs
-           in ys
-        else line
-
 debugExactPrint :: (Exact.ExactPrint a, Data a) => a -> IO ()
 debugExactPrint x = do
-  putStrLn (Exact.showAst x)
+  putStrLn (showAst x)
   putStrLn "-------"
   putStrLn (exactPrint x)
   putStrLn "-------"
@@ -171,7 +157,7 @@ simpleBuilder cfg sbc = do
   for_ mods $ \m ->
     gen
       (cmModule m <.> "FFI" <.> "hsc")
-      (postProcess $ exactPrint (C.buildFFIHsc m))
+      (exactPrint (C.buildFFIHsc m))
   --
   putStrLn "Generating Interface.hs"
   for_ mods $ \m ->
@@ -230,7 +216,7 @@ simpleBuilder cfg sbc = do
   putStrLn "Generating Top-level Ordinary Module"
   gen
     (topLevelMod <.> "Ordinary" <.> "hs")
-    (postProcess $ exactPrint (C.buildTopLevelOrdinaryHs (topLevelMod <> ".Ordinary") (mods, tcms) tih))
+    (exactPrint (C.buildTopLevelOrdinaryHs (topLevelMod <> ".Ordinary") (mods, tcms) tih))
   --
   putStrLn "Generating Top-level Template Module"
   gen
