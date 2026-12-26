@@ -23,10 +23,12 @@ executable dummy-fficxx-multipkg-test
 test-suite hspec
   type:          exitcode-stdio-1.0
   main-is:       Main.hs
-  other-modules: TemplateMemberSpec
+  other-modules: EnumSpec
+                 TemplateMemberSpec
                  TemplateDepSpec
                  TemplateTopLevelSpec
   build-depends: base
+               , enum-test
                , fficxx
                , fficxx-runtime
                , hspec

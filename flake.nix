@@ -25,6 +25,10 @@
               inherit (final) stdenv;
               haskellPackages = hself;
             };
+          enumTestSrc = import ./fficxx-multipkg-test/enum/gen.nix {
+            inherit (final) stdenv;
+            haskellPackages = hself;
+          };
 
           "template" = final.haskell.lib.doJailbreak (hsuper.template);
 
@@ -49,6 +53,7 @@
           "fficxx-multipkg-test" =
             hself.callCabal2nix "fficxx-multipkg-test" ./fficxx-multipkg-test
             { };
+          "enum-test" = hself.callCabal2nix "enum-test" enumTestSrc { };
           "tmf-test" = hself.callCabal2nix "tmf-test" tmfTestSrc { };
           "tmpl-dep-test" =
             hself.callCabal2nix "tmpl-dep-test" tmplDepTestSrc { };
@@ -65,6 +70,7 @@
           "fficxx"
           "fficxx-runtime"
           "stdcxx"
+          "enum-test"
           "fficxx-test"
           "fficxx-multipkg-test"
           "tmf-test"

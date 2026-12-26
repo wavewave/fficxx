@@ -27,6 +27,9 @@ jobs:
     - name: build fficxx-multipkg-test
       run: |
         nix build --print-build-logs .#${{ matrix.ghc }}.fficxx-multipkg-test
+    - name: build enum-test
+      run: |
+        nix build --print-build-logs .#${{ matrix.ghc }}.enum-test
     - name: build tmf-test
       run: |
         nix build --print-build-logs .#${{ matrix.ghc }}.tmf-test
