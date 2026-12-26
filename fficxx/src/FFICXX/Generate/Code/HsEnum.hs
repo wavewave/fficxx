@@ -27,7 +27,6 @@ import FFICXX.Generate.Util.GHCExactPrint
     wildcard,
   )
 import GHC.Hs (GhcPs)
-import GHC.Parser.Annotation (DeltaPos (..))
 import Language.Haskell.Syntax
   ( HsDecl (TyClD),
     HsLocalBindsLR (..),
@@ -67,9 +66,9 @@ genHsEnumDecl enum =
         EmptyLocalBinds noExtField
       )
     bnds =
-      [ mkBind (DifferentLine 1 2) "succ" (fmap mk1to1 (zip cnstrs (tail cnstrs))),
-        mkBind (DifferentLine 1 2) "pred" (fmap mk1to1 (zip (tail cnstrs) cnstrs)),
-        mkBind (DifferentLine 1 2) "toEnum" mkToEnum,
-        mkBind (DifferentLine 1 2) "fromEnum" (fmap mkFromEnum cnstrs)
+      [ mkBind "succ" (fmap mk1to1 (zip cnstrs (drop 1 cnstrs))),
+        mkBind "pred" (fmap mk1to1 (zip (drop 1 cnstrs) cnstrs)),
+        mkBind "toEnum" mkToEnum,
+        mkBind "fromEnum" (fmap mkFromEnum cnstrs)
       ]
     enumInstDecl = mkInstance cxEmpty "Enum" [tycon typ] [] bnds

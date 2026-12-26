@@ -1,7 +1,7 @@
 {
   description = "fficxx";
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/master";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
   outputs = { self, nixpkgs, flake-utils }:
@@ -28,6 +28,19 @@
 
           "template" = final.haskell.lib.doJailbreak (hsuper.template);
 
+          # nixpkgs has 1.14.1.0, which does not compile with GHC 9.14.2.
+          "ghc-exactprint" =
+            if final.lib.versionAtLeast hsuper.ghc.version "9.14"
+            && final.lib.versionOlder hsuper.ghc-exactprint.version "1.14.4"
+            then
+              hself.callHackageDirect {
+                pkg = "ghc-exactprint";
+                ver = "1.14.4.0";
+                sha256 = "sha256-b1/MoUY2SJuPLeyxBQ3OKOOnBI8ZsRHOAv/A+bNWaOM=";
+              } { }
+            else
+              hsuper.ghc-exactprint;
+
           "fficxx-runtime" =
             hself.callCabal2nix "fficxx-runtime" ./fficxx-runtime { };
           "fficxx" = hself.callCabal2nix "fficxx" ./fficxx { };
@@ -48,14 +61,41 @@
 
         pkgs = import nixpkgs { inherit system; };
 
-        hpkgsFor = compiler:
-          pkgs.haskell.packages.${compiler}.extend (haskellOverlay pkgs);
+        localPackages = [
+          "fficxx"
+          "fficxx-runtime"
+          "stdcxx"
+          "fficxx-test"
+          "fficxx-multipkg-test"
+          "tmf-test"
+          "tmpl-dep-test"
+          "tmpl-dup-inst"
+          "tmpl-toplevel-test"
+        ];
 
-        mkPackages = compiler: {
-          inherit (hpkgsFor compiler)
-            fficxx fficxx-runtime stdcxx fficxx-test fficxx-multipkg-test
-            tmf-test tmpl-dep-test tmpl-dup-inst tmpl-toplevel-test;
+        # Most dependencies are not in the binary cache for non-default GHCs.
+        # Skip their tests, docs and profiling libs to keep the build short.
+        # The packages in this repository are not affected.
+        fastDepsOverlay = hself: hsuper: {
+          mkDerivation = args:
+            hsuper.mkDerivation (args
+              // pkgs.lib.optionalAttrs
+              (!(builtins.elem args.pname localPackages)) {
+                doCheck = false;
+                doBenchmark = false;
+                doHaddock = false;
+                enableLibraryProfiling = false;
+              });
         };
+
+        # Profiling libs of dependencies are not available.
+        noProfilingOverlay = hself: hsuper:
+          pkgs.lib.genAttrs localPackages (name:
+            pkgs.haskell.lib.disableLibraryProfiling hsuper.${name});
+
+        hpkgsFor = compiler:
+          ((pkgs.haskell.packages.${compiler}.extend fastDepsOverlay).extend
+            (haskellOverlay pkgs)).extend noProfilingOverlay;
 
         mkShellFor = compiler:
           let
@@ -74,7 +114,7 @@
             '';
           };
 
-        supportedCompilers = [ "ghc927" "ghc945" "ghc962" ];
+        supportedCompilers = [ "ghc9103" "ghc9142" ];
       in {
         packages =
           pkgs.lib.genAttrs supportedCompilers (compiler: hpkgsFor compiler);
