@@ -1,0 +1,17 @@
+
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE InterruptibleFFI #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE TypeFamilies #-}
+
+module Sample.Template (Make_box(..)) where
+
+import Foreign.C
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+import Sample.Box.Template
+
+class  Make_box t1 where
+  make_box :: CInt -> IO (Box t1)

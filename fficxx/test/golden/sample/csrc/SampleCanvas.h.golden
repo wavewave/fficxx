@@ -1,0 +1,63 @@
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma once
+
+
+#include "sampleType.h"
+
+#include "SampleDeletable.h"
+
+
+#define CANVAS_DECL_VIRT(Type) \
+void Type##_add ( Type##_p p, Shape_p s );
+
+
+#define CANVAS_DECL_NONVIRT(Type) \
+Type##_p Type##_newCanvas ( int w, int h );\
+Shape_p Type##_canvas_first ( Type##_p p );
+
+
+#define CANVAS_DECL_ACCESSOR(Type) \
+
+
+
+#define CANVAS_DEF_VIRT(Type) \
+void Type##_add ( Type##_p p, Shape_p s ) {\
+((TYPECASTMETHOD(Type, add, canvas))(p))->add(from_nonconst_to_nonconst<Shape, Shape_t>(s));\
+}
+
+
+#define CANVAS_DEF_NONVIRT(Type) \
+Type##_p Type##_newCanvas ( int w, int h ) {\
+Type* newp=new Type(w, h);return from_nonconst_to_nonconst<Type##_t, Type>(newp);\
+}\
+\
+Shape_p Type##_canvas_first ( Type##_p p ) {\
+return from_nonconst_to_nonconst<Shape_t, Shape>((Shape*)((TYPECASTMETHOD(Type, canvas_first, canvas))(p))->first());\
+}
+
+
+#define CANVAS_DEF_ACCESSOR(Type) \
+
+
+
+#define canvas_attach(tp1) \
+extern "C" {\
+void canvas_attach_##tp1 ( canvas_p p, tp1##_p x );}\
+inline void canvas_attach_##tp1 ( canvas_p p, tp1##_p x ) {\
+(from_nonconst_to_nonconst<canvas, canvas_t>(p))->attach<tp1>(from_nonconst_to_nonconst<tp1, tp1##_t>(x));\
+}\
+auto a_canvas_attach_##tp1=canvas_attach_##tp1;
+
+DELETABLE_DECL_VIRT(canvas)
+CANVAS_DECL_VIRT(canvas)
+CANVAS_DECL_NONVIRT(canvas)
+CANVAS_DECL_ACCESSOR(canvas)
+
+#ifdef __cplusplus
+}
+#endif
+

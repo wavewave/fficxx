@@ -1,0 +1,21 @@
+
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Sample.Canvas.RawType where
+
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+
+data RawCanvas
+newtype Canvas = Canvas (Ptr RawCanvas) deriving ( Eq, Ord, Show)
+instance  FPtr (Canvas) where
+  type Raw Canvas = RawCanvas
+  get_fptr (Canvas ptr) = ptr
+  cast_fptr_to_obj = Canvas

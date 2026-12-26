@@ -1,0 +1,17 @@
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma once
+
+
+#include "sampleType.h"
+
+#include "SampleShape.h"
+
+double TopLevel_scale ( double x );Shape_p TopLevel_makeShape (  );int TopLevel_verbosity (  );
+#ifdef __cplusplus
+}
+#endif
+

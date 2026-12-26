@@ -1,0 +1,30 @@
+
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE TypeFamilies #-}
+
+module Sample.Box.Template where
+
+import Foreign.C
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+
+data RawBox tp1
+newtype Box tp1 = Box ((Ptr (RawBox tp1)))
+class  IBox tp1 where
+  newBox :: IO (Box tp1)
+  newBox1 :: tp1 -> IO (Box tp1)
+  get :: Box tp1 -> IO (tp1)
+  put :: Box tp1 -> tp1 -> IO (())
+  deRef :: Box tp1 -> IO (tp1)
+  deleteBox :: Box tp1 -> IO ()
+  size_get :: Box tp1 -> IO (CInt)
+  size_set :: Box tp1 -> CInt -> IO (())
+instance  FPtr (Box tp1) where
+  type Raw (Box tp1) = RawBox tp1
+  get_fptr (Box ptr) = ptr
+  cast_fptr_to_obj = Box
+instance  Castable (Box tp1) (Ptr (RawBox tp1)) where
+  cast x f = f (castPtr (get_fptr x))
+  uncast x f = f (cast_fptr_to_obj (castPtr x))

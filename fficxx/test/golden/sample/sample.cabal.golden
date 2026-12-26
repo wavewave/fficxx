@@ -1,0 +1,95 @@
+Cabal-version:  3.6
+Name:                sample
+Version:     0.1.0.0
+Synopsis:    
+Description:         
+Homepage:       
+license: BSD-2-Clause
+license-file: LICENSE
+Author:              
+Maintainer:  
+Category:       
+Tested-with:    GHC == 9.10.3 || == 9.14.2 
+Build-Type: Simple
+Extra-source-files:
+
+                       csrc/sampleTopLevel.h
+                       csrc/SampleDeletable.h
+                       csrc/SampleShape.h
+                       csrc/SampleCircle.h
+                       csrc/SampleCanvas.h
+                       csrc/extra.h
+                       csrc/sampleTopLevel.cpp
+                       csrc/SampleDeletable.cpp
+                       csrc/SampleShape.cpp
+                       csrc/SampleCircle.cpp
+                       csrc/SampleCanvas.cpp
+                       csrc/extra.cpp
+
+
+
+
+Library
+  default-language: Haskell2010
+  hs-source-dirs: src
+  ghc-options:  -Wall -funbox-strict-fields -fno-warn-unused-do-bind -fno-warn-orphans -fno-warn-unused-imports
+  hsc2hs-options: --cc=c++ --ld=c++
+  cxx-options: -std=c++17
+  Build-Depends: base > 4 && < 5, fficxx-runtime >= 0.7.0.1, template-haskell
+  Exposed-Modules:
+                       Sample
+                       Sample.Ordinary
+                       Sample.Template
+                       Sample.TH
+                       Sample.Enum
+                       Sample.Deletable
+                       Sample.Shape
+                       Sample.Circle
+                       Sample.Canvas
+                       Sample.Deletable.RawType
+                       Sample.Shape.RawType
+                       Sample.Circle.RawType
+                       Sample.Canvas.RawType
+                       Sample.Deletable.FFI
+                       Sample.Shape.FFI
+                       Sample.Circle.FFI
+                       Sample.Canvas.FFI
+                       Sample.Deletable.Interface
+                       Sample.Shape.Interface
+                       Sample.Circle.Interface
+                       Sample.Canvas.Interface
+                       Sample.Deletable.Cast
+                       Sample.Shape.Cast
+                       Sample.Circle.Cast
+                       Sample.Canvas.Cast
+                       Sample.Deletable.Implementation
+                       Sample.Shape.Implementation
+                       Sample.Circle.Implementation
+                       Sample.Canvas.Implementation
+                       Sample.Shape.Proxy
+                       Sample.Box.Template
+                       Sample.Box.TH
+
+  Other-Modules:
+                       
+
+  extra-lib-dirs: 
+  extra-libraries:    
+  Include-dirs:       csrc 
+  pkgconfig-depends: 
+  Install-includes:
+                       sampleType.h
+                       SampleDeletable.h
+                       SampleShape.h
+                       SampleCircle.h
+                       SampleCanvas.h
+                       extra.h
+
+  Cxx-sources:
+                       csrc/sampleTopLevel.cpp
+                       csrc/SampleDeletable.cpp
+                       csrc/SampleShape.cpp
+                       csrc/SampleCircle.cpp
+                       csrc/SampleCanvas.cpp
+                       csrc/extra.cpp
+

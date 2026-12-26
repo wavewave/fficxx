@@ -1,0 +1,42 @@
+
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE InterruptibleFFI #-}
+{-# LANGUAGE TemplateHaskell #-}
+
+module Sample.TH (genMake_boxInstanceFor) where
+
+import Data.Char
+import Data.List
+import Data.Monoid
+import Foreign.C
+import Foreign.Ptr
+import Language.Haskell.TH
+import Language.Haskell.TH.Syntax
+import FFICXX.Runtime.CodeGen.Cxx
+import FFICXX.Runtime.TH
+import FFICXX.Runtime.Types
+import Sample.Box.Template
+
+t_make_box :: Type -> String -> Q Exp
+t_make_box typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "TL_make_box" <> n), tyf)
+  where  tyf _ = 
+           let
+               t1 = pure typ1
+           in [t|CInt -> IO (Box $t1)|]
+genMake_boxInstanceFor :: IsCPrimitive -> ( Q Type, TemplateParamInfo) -> Q [Dec]
+genMake_boxInstanceFor isCprim ( qtyp1, param1) =  do
+  let
+      params = map tpinfoSuffix [param1]
+  let
+      suffix = concatMap (\ x -> "_"++tpinfoSuffix x) [param1]
+  callmod_ <- fmap loc_module location
+  let
+      callmod = dot2_ callmod_
+  typ1 <- qtyp1
+  f1 <- mkFunc "make_box" t_make_box typ1 suffix
+  addModFinalizer (addForeignSource LangCxx ("\n#include \"MacroPatternMatch.h\"\n\n\n#include \"sample.h\"\n\n\n#define Make_box_instance_s(callmod, t1) \\\nextern \"C\" {\\\nvoid* TL_make_box_##t1 ( int n );}\\\ninline void* TL_make_box_##t1 ( int n ) {\\\ngeo::Box<t1>* r=new geo::Box<t1>(make_box<t1>(n));return std::move(static_cast<void*>(r));\\\n}\\\nauto a_##callmod##_TL_make_box_##t1=TL_make_box_##t1;\n\n\n#define Make_box_instance(callmod, t1) \\\nextern \"C\" {\\\nvoid* TL_make_box_##t1 ( int n );}\\\ninline void* TL_make_box_##t1 ( int n ) {\\\ngeo::Box<t1>* r=new geo::Box<t1>(make_box<t1>(n));return std::move(static_cast<void*>(r));\\\n}\\\nauto a_##callmod##_TL_make_box_##t1=TL_make_box_##t1;\n\n"++"Make_box_instance"++(case isCprim of{  CPrim -> "_s";  NonCPrim -> ""})++"("++intercalate ", " (callmod:params)++")\n"))
+  let
+      lst = [f1]
+  pure [mkInstance [] (AppT (con "Make_box") typ1) lst]

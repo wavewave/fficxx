@@ -1,0 +1,21 @@
+
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Sample.Shape.RawType where
+
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+
+data RawShape
+newtype Shape = Shape (Ptr RawShape) deriving ( Eq, Ord, Show)
+instance  FPtr (Shape) where
+  type Raw Shape = RawShape
+  get_fptr (Shape ptr) = ptr
+  cast_fptr_to_obj = Shape

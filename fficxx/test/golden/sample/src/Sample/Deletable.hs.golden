@@ -1,0 +1,7 @@
+
+
+module Sample.Deletable (IDeletable(..)) where
+
+import Sample.Deletable.RawType
+import Sample.Deletable.Interface
+import Sample.Deletable.Implementation

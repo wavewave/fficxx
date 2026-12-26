@@ -12,6 +12,7 @@ Tested-With:    GHC == 9.10.3 || == 9.14.2
 Category:       FFI Tools
 Extra-Source-Files:
   ChangeLog.md
+  test/golden/**/*.golden
 
 Source-repository head
   type: git
@@ -95,3 +96,28 @@ Library
                -funbox-strict-fields
                -fno-warn-unused-do-bind
                -fno-warn-missing-signatures
+
+Test-Suite spec
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Main.hs
+  other-modules:
+               GHCExactPrintSpec
+               Golden
+               GoldenSpec
+               ParseHaskell
+               SamplePackage
+  default-language: Haskell2010
+  Build-Depends: base
+               , directory
+               , fficxx
+               , fficxx-runtime
+               , filepath
+               , ghc
+               , ghc-boot-th
+               , hspec
+               , silently
+               , temporary
+               , unordered-containers
+  ghc-options: -Wall
+               -Wunused-packages

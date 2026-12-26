@@ -1,0 +1,55 @@
+
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE IncoherentInstances #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE OverlappingInstances #-}
+{-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+
+module Sample.Circle.Implementation where
+
+import Data.Monoid
+import Data.Word
+import Data.Int
+import Foreign.C
+import Foreign.Ptr
+import Language.Haskell.TH
+import Language.Haskell.TH.Syntax
+import System.IO.Unsafe
+import FFICXX.Runtime.Cast
+import FFICXX.Runtime.CodeGen.Cxx
+import FFICXX.Runtime.TH
+import FFICXX.Runtime.Types
+import Sample.Circle.RawType
+import Sample.Circle.FFI
+import Sample.Circle.Interface
+import Sample.Circle.Cast
+import Sample.Circle.RawType
+import Sample.Circle.Cast
+import Sample.Circle.Interface
+import Sample.Canvas.RawType
+import Sample.Canvas.Cast
+import Sample.Canvas.Interface
+import Sample.Shape.RawType
+import Sample.Shape.Cast
+import Sample.Shape.Interface
+import Sample.Deletable.RawType
+import Sample.Deletable.Cast
+import Sample.Deletable.Interface
+
+instance  ICircle (Circle) where
+instance  IShape (Circle) where
+  area = xform0 c_circle_area
+  draw = xform2 c_circle_draw
+instance  IDeletable (Circle) where
+  delete = xform0 c_circle_delete
+newCircle ::  CDouble -> IO (Circle)
+newCircle = xform0 c_circle_newcircle
+circle_radius_get ::  Circle -> IO (CDouble)
+circle_radius_get = xform0 c_circle_radius_get
+circle_radius_set ::  Circle -> CDouble -> IO (())
+circle_radius_set = xform1 c_circle_radius_set

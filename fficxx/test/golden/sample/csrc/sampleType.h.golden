@@ -1,0 +1,19 @@
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma once
+
+// Opaque type definition for $classname
+typedef struct Deletable_tag Deletable_t;typedef Deletable_t * Deletable_p;typedef Deletable_t const* const_Deletable_p;
+// Opaque type definition for $classname
+typedef struct Shape_tag Shape_t;typedef Shape_t * Shape_p;typedef Shape_t const* const_Shape_p;
+// Opaque type definition for $classname
+typedef struct Circle_tag Circle_t;typedef Circle_t * Circle_p;typedef Circle_t const* const_Circle_p;
+// Opaque type definition for $classname
+typedef struct canvas_tag canvas_t;typedef canvas_t * canvas_p;typedef canvas_t const* const_canvas_p;
+#ifdef __cplusplus
+}
+#endif
+

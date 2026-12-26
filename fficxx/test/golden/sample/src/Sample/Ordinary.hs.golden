@@ -1,0 +1,28 @@
+
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE InterruptibleFFI #-}
+
+module Sample.Ordinary ( scale, makeShape, verbosity) where
+
+import Foreign.C
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+import Sample.Box.Template
+import Sample.Shape.RawType
+import Sample.Shape.Cast
+import Sample.Shape.Interface
+
+foreign import ccall unsafe "sampleTopLevel.h TopLevel_scale"
+  c_scale :: CDouble -> IO (CDouble)
+foreign import ccall safe "sampleTopLevel.h TopLevel_makeShape"
+  c_makeshape :: IO (Ptr RawShape)
+foreign import ccall unsafe "sampleTopLevel.h TopLevel_verbosity"
+  c_verbosity :: IO (CInt)
+scale ::  CDouble -> IO (CDouble)
+scale = xform0 c_scale
+makeShape ::  IO (Shape)
+makeShape = xformnull c_makeshape
+verbosity :: IO (CInt)
+verbosity = xformnull c_verbosity

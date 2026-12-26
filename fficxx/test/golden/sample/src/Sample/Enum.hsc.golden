@@ -1,0 +1,18 @@
+
+
+module Sample.Enum where
+
+#include "sample.h"
+
+data Color = Red
+  | Green
+  | Blue deriving ( Eq, Ord, Show)
+instance  Enum (Color) where
+  succ Red = Green
+  succ Green = Blue
+  pred Green = Red
+  pred Blue = Green
+  toEnum _ = undefined
+  fromEnum Red = fromIntegral  ( #{const Red} )
+  fromEnum Green = fromIntegral  ( #{const Green} )
+  fromEnum Blue = fromIntegral  ( #{const Blue} )

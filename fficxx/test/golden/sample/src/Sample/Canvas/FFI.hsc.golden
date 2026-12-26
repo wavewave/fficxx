@@ -1,0 +1,22 @@
+
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE InterruptibleFFI #-}
+
+module Sample.Canvas.FFI where
+
+import Data.Word
+import Data.Int
+import Foreign.C
+import Foreign.Ptr
+import Sample.Canvas.RawType
+import Sample.Canvas.RawType
+import Sample.Shape.RawType
+
+foreign import ccall unsafe "SampleCanvas.h canvas_delete"
+  c_canvas_delete :: Ptr RawCanvas -> IO (())
+foreign import ccall unsafe "SampleCanvas.h canvas_newCanvas"
+  c_canvas_newcanvas :: CInt -> CInt -> IO (Ptr RawCanvas)
+foreign import ccall unsafe "SampleCanvas.h canvas_add"
+  c_canvas_add :: Ptr RawCanvas -> Ptr RawShape -> IO (())
+foreign import ccall unsafe "SampleCanvas.h canvas_canvas_first"
+  c_canvas_canvas_first :: Ptr RawCanvas -> IO (Ptr RawShape)
