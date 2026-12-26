@@ -1,0 +1,21 @@
+
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+
+module Sample.Circle.RawType where
+
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+
+data RawCircle
+newtype Circle = Circle (Ptr RawCircle) deriving ( Eq, Ord, Show)
+instance  FPtr (Circle) where
+  type Raw Circle = RawCircle
+  get_fptr (Circle ptr) = ptr
+  cast_fptr_to_obj = Circle

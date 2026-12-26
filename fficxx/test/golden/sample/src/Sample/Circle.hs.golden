@@ -1,0 +1,7 @@
+
+
+module Sample.Circle ( Circle(..), ICircle, upcastCircle, downcastCircle, newCircle) where
+
+import Sample.Circle.RawType
+import Sample.Circle.Interface
+import Sample.Circle.Implementation

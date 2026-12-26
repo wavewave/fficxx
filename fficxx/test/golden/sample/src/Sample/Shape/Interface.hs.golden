@@ -1,0 +1,37 @@
+
+{-# LANGUAGE EmptyDataDecls #-}
+{-# LANGUAGE ExistentialQuantification #-}
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE TypeSynonymInstances #-}
+
+module Sample.Shape.Interface where
+
+import Data.Word
+import Data.Int
+import Foreign.C
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+import Sample.Shape.RawType
+import Sample.Deletable.Interface
+import Sample.Canvas.Interface
+
+class (IDeletable (a)) => IShape a where
+  area ::  a -> IO (CDouble)
+  draw ::  ( ICanvas (c0), FPtr (c0)) => a -> c0 -> CBool -> IO (())
+upcastShape :: forall a. ( FPtr (a), IShape (a)) => a -> Shape
+upcastShape h = 
+  let
+      fh = get_fptr h
+      fh2 :: Ptr RawShape = castPtr fh
+  in cast_fptr_to_obj fh2
+downcastShape :: forall a. ( FPtr (a), IShape (a)) => Shape -> a
+downcastShape h = 
+  let
+      fh = get_fptr h
+      fh2 = castPtr fh
+  in cast_fptr_to_obj fh2

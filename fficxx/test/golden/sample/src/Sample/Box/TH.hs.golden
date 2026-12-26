@@ -1,0 +1,95 @@
+
+{-# LANGUAGE TemplateHaskell #-}
+
+module Sample.Box.TH where
+
+import Data.Char
+import Data.List
+import Data.Monoid
+import Foreign.C
+import Foreign.Ptr
+import Language.Haskell.TH
+import Language.Haskell.TH.Syntax
+import FFICXX.Runtime.CodeGen.Cxx
+import FFICXX.Runtime.TH
+import FFICXX.Runtime.Types
+import Sample.Box.Template
+
+t_newBox :: Type -> String -> Q Exp
+t_newBox typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_new" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|IO (Box $tp1)|]
+t_newBox1 :: Type -> String -> Q Exp
+t_newBox1 typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_newBox1" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|$tp1 -> IO (Box $tp1)|]
+t_get :: Type -> String -> Q Exp
+t_get typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_get" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> IO ($tp1)|]
+t_put :: Type -> String -> Q Exp
+t_put typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_put" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> $tp1 -> IO (())|]
+t_deRef :: Type -> String -> Q Exp
+t_deRef typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_deRef" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> IO ($tp1)|]
+t_deleteBox :: Type -> String -> Q Exp
+t_deleteBox typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_delete" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> IO (())|]
+t_size_get :: Type -> String -> Q Exp
+t_size_get typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_size_get" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> IO (CInt)|]
+t_size_set :: Type -> String -> Q Exp
+t_size_set typ1 suffix = mkTFunc FFIUnsafe ( typ1, suffix, (\ n -> "Box_size_set" <> n), tyf)
+  where  tyf _ = 
+           let
+               tp1 = pure typ1
+           in [t|Box $tp1 -> CInt -> IO (())|]
+genBoxInstanceFor :: IsCPrimitive -> ( Q Type, TemplateParamInfo) -> Q [Dec]
+genBoxInstanceFor isCprim ( qtyp1, param1) =  do
+  let
+      params = map tpinfoSuffix [param1]
+  let
+      suffix = concatMap (\ x -> "_"++tpinfoSuffix x) [param1]
+  callmod_ <- fmap loc_module location
+  let
+      callmod = dot2_ callmod_
+  typ1 <- qtyp1
+  f1 <- mkNew "newBox" t_newBox typ1 suffix
+  f2 <- mkNew "newBox1" t_newBox1 typ1 suffix
+  f3 <- mkMember "get" t_get typ1 suffix
+  f4 <- mkMember "put" t_put typ1 suffix
+  f5 <- mkMember "deRef" t_deRef typ1 suffix
+  f6 <- mkDelete "deleteBox" t_deleteBox typ1 suffix
+  vf1 <- mkMember "size_get" t_size_get typ1 suffix
+  vf2 <- mkMember "size_set" t_size_set typ1 suffix
+  addModFinalizer (addForeignSource LangCxx ("\n#include \"MacroPatternMatch.h\"\n\n\n#include \"sample.h\"\n\n\n#define Box_new(callmod, tp1) \\\nextern \"C\" {\\\nvoid* Box_new_##tp1 (  );}\\\ninline void* Box_new_##tp1 (  ) {\\\nreturn static_cast<void*>(new geo::Box<tp1>());\\\n}\\\nauto a_##callmod##_Box_new_##tp1=Box_new_##tp1;\n\n\n#define Box_newBox1(callmod, tp1) \\\nextern \"C\" {\\\nvoid* Box_newBox1_##tp1 ( tp1##_p x );}\\\ninline void* Box_newBox1_##tp1 ( tp1##_p x ) {\\\nreturn static_cast<void*>(new geo::Box<tp1>(*(from_nonconst_to_nonconst<tp1, tp1##_t>(x))));\\\n}\\\nauto a_##callmod##_Box_newBox1_##tp1=Box_newBox1_##tp1;\n\n\n#define Box_get(callmod, tp1) \\\nextern \"C\" {\\\ntp1##_p Box_get_##tp1 ( void* p );}\\\ninline tp1##_p Box_get_##tp1 ( void* p ) {\\\nreturn from_nonconst_to_nonconst<tp1##_t, tp1>((tp1*)&((static_cast<geo::Box<tp1>*>(p))->get()));\\\n}\\\nauto a_##callmod##_Box_get_##tp1=Box_get_##tp1;\n\n\n#define Box_put(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_put_##tp1 ( void* p, tp1##_p x );}\\\ninline void Box_put_##tp1 ( void* p, tp1##_p x ) {\\\n(static_cast<geo::Box<tp1>*>(p))->put(*(from_nonconst_to_nonconst<tp1, tp1##_t>(x)));\\\n}\\\nauto a_##callmod##_Box_put_##tp1=Box_put_##tp1;\n\n\n#define Box_deRef(callmod, tp1) \\\nextern \"C\" {\\\ntp1##_p Box_deRef_##tp1 ( void* p );}\\\ninline tp1##_p Box_deRef_##tp1 ( void* p ) {\\\nreturn from_nonconst_to_nonconst<tp1##_t, tp1>((tp1*)&((static_cast<geo::Box<tp1>*>(p))->operator*()));\\\n}\\\nauto a_##callmod##_Box_deRef_##tp1=Box_deRef_##tp1;\n\n\n#define Box_delete(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_delete_##tp1 ( void* p );}\\\ninline void Box_delete_##tp1 ( void* p ) {\\\ndelete static_cast<geo::Box<tp1>*>(p);\\\n}\\\nauto a_##callmod##_Box_delete_##tp1=Box_delete_##tp1;\n\n\n#define Box_new_s(callmod, tp1) \\\nextern \"C\" {\\\nvoid* Box_new_##tp1 (  );}\\\ninline void* Box_new_##tp1 (  ) {\\\nreturn static_cast<void*>(new geo::Box<tp1>());\\\n}\\\nauto a_##callmod##_Box_new_##tp1=Box_new_##tp1;\n\n\n#define Box_newBox1_s(callmod, tp1) \\\nextern \"C\" {\\\nvoid* Box_newBox1_##tp1 ( tp1 x );}\\\ninline void* Box_newBox1_##tp1 ( tp1 x ) {\\\nreturn static_cast<void*>(new geo::Box<tp1>(x));\\\n}\\\nauto a_##callmod##_Box_newBox1_##tp1=Box_newBox1_##tp1;\n\n\n#define Box_get_s(callmod, tp1) \\\nextern \"C\" {\\\ntp1 Box_get_##tp1 ( void* p );}\\\ninline tp1 Box_get_##tp1 ( void* p ) {\\\nreturn (static_cast<geo::Box<tp1>*>(p))->get();\\\n}\\\nauto a_##callmod##_Box_get_##tp1=Box_get_##tp1;\n\n\n#define Box_put_s(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_put_##tp1 ( void* p, tp1 x );}\\\ninline void Box_put_##tp1 ( void* p, tp1 x ) {\\\n(static_cast<geo::Box<tp1>*>(p))->put(x);\\\n}\\\nauto a_##callmod##_Box_put_##tp1=Box_put_##tp1;\n\n\n#define Box_deRef_s(callmod, tp1) \\\nextern \"C\" {\\\ntp1 Box_deRef_##tp1 ( void* p );}\\\ninline tp1 Box_deRef_##tp1 ( void* p ) {\\\nreturn (static_cast<geo::Box<tp1>*>(p))->operator*();\\\n}\\\nauto a_##callmod##_Box_deRef_##tp1=Box_deRef_##tp1;\n\n\n#define Box_delete_s(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_delete_##tp1 ( void* p );}\\\ninline void Box_delete_##tp1 ( void* p ) {\\\ndelete static_cast<geo::Box<tp1>*>(p);\\\n}\\\nauto a_##callmod##_Box_delete_##tp1=Box_delete_##tp1;\n\n\n#define Box_size_get(callmod, tp1) \\\nextern \"C\" {\\\nint Box_size_get_##tp1 ( void* p );}\\\ninline int Box_size_get_##tp1 ( void* p ) {\\\nreturn (static_cast<geo::Box<tp1>*>(p))->size;\\\n}\\\nauto a_##callmod##_Box_size_get_##tp1=Box_size_get_##tp1;\n\n\n#define Box_size_set(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_size_set_##tp1 ( void* p, int value );}\\\ninline void Box_size_set_##tp1 ( void* p, int value ) {\\\n((static_cast<geo::Box<tp1>*>(p))->size)=value;\\\n}\\\nauto a_##callmod##_Box_size_set_##tp1=Box_size_set_##tp1;\n\n\n#define Box_size_get_s(callmod, tp1) \\\nextern \"C\" {\\\nint Box_size_get_##tp1 ( void* p );}\\\ninline int Box_size_get_##tp1 ( void* p ) {\\\nreturn (static_cast<geo::Box<tp1>*>(p))->size;\\\n}\\\nauto a_##callmod##_Box_size_get_##tp1=Box_size_get_##tp1;\n\n\n#define Box_size_set_s(callmod, tp1) \\\nextern \"C\" {\\\nvoid Box_size_set_##tp1 ( void* p, int value );}\\\ninline void Box_size_set_##tp1 ( void* p, int value ) {\\\n((static_cast<geo::Box<tp1>*>(p))->size)=value;\\\n}\\\nauto a_##callmod##_Box_size_set_##tp1=Box_size_set_##tp1;\n\n\n#define Box_instance(callmod, tp1) \\\nBox_new(callmod, tp1)\\\nBox_newBox1(callmod, tp1)\\\nBox_get(callmod, tp1)\\\nBox_put(callmod, tp1)\\\nBox_deRef(callmod, tp1)\\\nBox_delete(callmod, tp1)\\\nBox_size_get(callmod, tp1)\\\nBox_size_set(callmod, tp1)\n\n\n#define Box_instance_s(callmod, tp1) \\\nBox_new_s(callmod, tp1)\\\nBox_newBox1_s(callmod, tp1)\\\nBox_get_s(callmod, tp1)\\\nBox_put_s(callmod, tp1)\\\nBox_deRef_s(callmod, tp1)\\\nBox_delete_s(callmod, tp1)\\\nBox_size_get_s(callmod, tp1)\\\nBox_size_set_s(callmod, tp1)\n\n"++(
+    let
+        headers = concatMap tpinfoCxxHeaders [param1]
+        f x = renderCMacro (Include x)
+    in concatMap f headers)++(
+    let
+        nss = concatMap tpinfoCxxNamespaces [param1]
+        f x = renderCStmt (UsingNamespace x)
+    in concatMap f nss)++"Box_instance"++(case isCprim of{  CPrim -> "_s";  NonCPrim -> ""})++"("++intercalate ", " (callmod:params)++")\n"))
+  let
+      lst = [ f1, f2, f3, f4, f5, f6, vf1, vf2]
+  pure [mkInstance [] ((AppT (con "IBox") typ1)) lst]

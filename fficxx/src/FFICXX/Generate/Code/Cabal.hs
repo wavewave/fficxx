@@ -153,7 +153,7 @@ cabalTemplate =
   \Author:              $author\n\
   \Maintainer:  $maintainer\n\
   \Category:       $category\n\
-  \Tested-with:    GHC == 9.0.2 || == 9.2.4 || == 9.4.2 \n\
+  \Tested-with:    GHC == 9.10.3 || == 9.14.2 \n\
   \$buildtype\n\
   \Extra-source-files:\n\
   \$extraFiles\n\

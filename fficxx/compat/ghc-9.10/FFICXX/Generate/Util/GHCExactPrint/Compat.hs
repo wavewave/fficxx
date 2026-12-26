@@ -5,6 +5,7 @@ module FFICXX.Generate.Util.GHCExactPrint.Compat
     relLoc,
     tok,
     uniTok,
+    indentedLine,
     nextMemberDelta,
 
     -- * separators
@@ -105,9 +106,14 @@ kw0 k = AddEpAnn k (loc (SameLine 0))
 kw1 :: AnnKeywordId -> AddEpAnn
 kw1 k = AddEpAnn k (loc (SameLine 1))
 
+-- | New line with two-space indentation from a top-level declaration.
+-- ghc-exactprint counts this column from 1 before 1.12.
+indentedLine :: DeltaPos
+indentedLine = DifferentLine 1 3
+
 -- | Position of a class or instance member relative to the previous one.
 nextMemberDelta :: DeltaPos
-nextMemberDelta = DifferentLine 1 2
+nextMemberDelta = indentedLine
 
 commaAnn, semiAnn, vbarAnn :: DeltaPos -> TrailingAnn
 commaAnn = AddCommaAnn . loc

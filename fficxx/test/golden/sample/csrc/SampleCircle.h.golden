@@ -1,0 +1,57 @@
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma once
+
+
+#include "sampleType.h"
+
+#include "SampleShape.h"
+
+#include "SampleDeletable.h"
+
+
+#define CIRCLE_DECL_VIRT(Type) \
+
+
+
+#define CIRCLE_DECL_NONVIRT(Type) \
+Type##_p Type##_newCircle ( double r );
+
+
+#define CIRCLE_DECL_ACCESSOR(Type) \
+double Type##_radius_get ( Type##_p p );\
+void Type##_radius_set ( Type##_p p, double x );
+
+
+#define CIRCLE_DEF_VIRT(Type) \
+
+
+
+#define CIRCLE_DEF_NONVIRT(Type) \
+Type##_p Type##_newCircle ( double r ) {\
+Type* newp=new Type(r);return from_nonconst_to_nonconst<Type##_t, Type>(newp);\
+}
+
+
+#define CIRCLE_DEF_ACCESSOR(Type) \
+double Type##_radius_get ( Type##_p p ) {\
+return (from_nonconst_to_nonconst<Type, Type##_t>(p))->radius;\
+}\
+void Type##_radius_set ( Type##_p p, double x ) {\
+((from_nonconst_to_nonconst<Type, Type##_t>(p))->radius)=x;\
+}
+
+
+SHAPE_DECL_VIRT(Circle)
+DELETABLE_DECL_VIRT(Circle)
+CIRCLE_DECL_VIRT(Circle)
+CIRCLE_DECL_NONVIRT(Circle)
+CIRCLE_DECL_ACCESSOR(Circle)
+
+#ifdef __cplusplus
+}
+#endif
+

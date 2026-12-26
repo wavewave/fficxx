@@ -1,0 +1,36 @@
+
+#include "MacroPatternMatch.h"
+
+#include "sampleTopLevel.h"
+
+#include "SampleCanvas.h"
+
+#include "SampleDeletable.h"
+
+#include "sample.h"
+
+#include "SampleShape.h"
+
+#include "sample.h"
+
+using namespace geo;
+
+#define CHECKPROTECT(x,y) FXIS_PAREN(IS_ ## x ## _ ## y ## _PROTECTED)
+
+#define TYPECASTMETHOD(cname,mname,oname) \
+  FXIIF( CHECKPROTECT(cname,mname) ) ( \
+  (to_nonconst<oname,cname ## _t>), \
+  (to_nonconst<cname,cname ## _t>) )
+
+double TopLevel_scale ( double x ) {
+return scale(x);
+}
+
+Shape_p TopLevel_makeShape (  ) {
+return from_nonconst_to_nonconst<Shape_t, Shape>((Shape*)make_shape());
+}
+
+int TopLevel_verbosity (  ) {
+return verbosity;
+}
+

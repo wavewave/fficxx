@@ -1,0 +1,22 @@
+
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
+{-# LANGUAGE OverlappingInstances #-}
+{-# LANGUAGE IncoherentInstances #-}
+
+module Sample.Shape.Cast where
+
+import Foreign.Ptr
+import FFICXX.Runtime.Cast
+import System.IO.Unsafe
+import Sample.Shape.RawType
+import Sample.Shape.Interface
+
+instance ( IShape (a), FPtr (a)) => Castable (a) (Ptr RawShape) where
+  cast x f = f (castPtr (get_fptr x))
+  uncast x f = f (cast_fptr_to_obj (castPtr x))
+instance  Castable (Shape) (Ptr RawShape) where
+  cast x f = f (castPtr (get_fptr x))
+  uncast x f = f (cast_fptr_to_obj (castPtr x))

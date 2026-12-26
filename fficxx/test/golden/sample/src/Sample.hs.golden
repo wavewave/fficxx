@@ -1,0 +1,15 @@
+
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
+{-# LANGUAGE ForeignFunctionInterface #-}
+{-# LANGUAGE InterruptibleFFI #-}
+
+module Sample ( module Sample.Deletable, module Sample.Shape, module Sample.Circle, module Sample.Canvas, module Sample.Ordinary, module Sample.Template, module Sample.TH) where
+
+import Sample.Deletable
+import Sample.Shape
+import Sample.Circle
+import Sample.Canvas
+import Sample.Template
+import Sample.TH
+import Sample.Ordinary

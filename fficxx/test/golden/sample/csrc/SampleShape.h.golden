@@ -1,0 +1,65 @@
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#pragma once
+
+
+#include "sampleType.h"
+
+#include "SampleDeletable.h"
+
+
+#define SHAPE_DECL_VIRT(Type) \
+double Type##_area ( Type##_p p );\
+void Type##_draw ( Type##_p p, canvas_p c, bool filled );
+
+
+#define SHAPE_DECL_NONVIRT(Type) \
+Type##_p Type##_newShape ( const char* name );\
+const char* Type##_shapeName ( Type##_p p );\
+int Type##_shape_count (  );
+
+
+#define SHAPE_DECL_ACCESSOR(Type) \
+
+
+
+#define SHAPE_DEF_VIRT(Type) \
+double Type##_area ( Type##_p p ) {\
+return ((TYPECASTMETHOD(Type, area, Shape))(p))->area();\
+}\
+\
+void Type##_draw ( Type##_p p, canvas_p c, bool filled ) {\
+((TYPECASTMETHOD(Type, draw, Shape))(p))->draw(from_nonconst_to_nonconst<canvas, canvas_t>(c), filled);\
+}
+
+
+#define SHAPE_DEF_NONVIRT(Type) \
+Type##_p Type##_newShape ( const char* name ) {\
+Type* newp=new Type(name);return from_nonconst_to_nonconst<Type##_t, Type>(newp);\
+}\
+\
+const char* Type##_shapeName ( Type##_p p ) {\
+return ((TYPECASTMETHOD(Type, shapeName, Shape))(p))->name();\
+}\
+\
+int Type##_shape_count (  ) {\
+return Shape::count();\
+}
+
+
+#define SHAPE_DEF_ACCESSOR(Type) \
+
+
+
+DELETABLE_DECL_VIRT(Shape)
+SHAPE_DECL_VIRT(Shape)
+SHAPE_DECL_NONVIRT(Shape)
+SHAPE_DECL_ACCESSOR(Shape)
+
+#ifdef __cplusplus
+}
+#endif
+

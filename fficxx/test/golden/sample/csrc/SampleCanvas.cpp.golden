@@ -1,0 +1,25 @@
+
+#include "MacroPatternMatch.h"
+
+#include "SampleShape.h"
+
+#include "SampleDeletable.h"
+
+#include "sample.h"
+
+#include "SampleCanvas.h"
+
+using namespace geo;
+
+#define CHECKPROTECT(x,y) FXIS_PAREN(IS_ ## x ## _ ## y ## _PROTECTED)
+
+#define TYPECASTMETHOD(cname,mname,oname) \
+  FXIIF( CHECKPROTECT(cname,mname) ) ( \
+  (from_nonconst_to_nonconst<oname,cname ## _t>), \
+  (from_nonconst_to_nonconst<cname,cname ## _t>) )
+
+DELETABLE_DEF_VIRT(canvas)
+CANVAS_DEF_VIRT(canvas)
+CANVAS_DEF_NONVIRT(canvas)
+CANVAS_DEF_ACCESSOR(canvas)
+

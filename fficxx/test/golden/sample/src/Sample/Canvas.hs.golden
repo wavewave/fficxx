@@ -1,0 +1,7 @@
+
+
+module Sample.Canvas ( Canvas(..), ICanvas(..), upcastCanvas, downcastCanvas, newCanvas, canvas_first) where
+
+import Sample.Canvas.RawType
+import Sample.Canvas.Interface
+import Sample.Canvas.Implementation

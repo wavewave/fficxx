@@ -1,0 +1,7 @@
+
+
+module Sample.Shape ( Shape(..), IShape(..), upcastShape, downcastShape, newShape, shapeName, shape_count) where
+
+import Sample.Shape.RawType
+import Sample.Shape.Interface
+import Sample.Shape.Implementation
